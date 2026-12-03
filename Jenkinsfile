@@ -63,14 +63,31 @@ pipeline {
             }
             steps {
                 script {
-                   def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
-                   def ec2Instance = "ec2-user@32.200.255.57"
-
-                   sshagent(['ec2-server-key']) {
-                       sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user"
-                       sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user"
-                       sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
-                   }     
+                    def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
+                    def ec2Instance = "ec2-user@32.200.255.57"
+        
+                    sshagent(['ec2-server-key']) {
+        
+                        // DEBUG: Show SSH key fingerprint
+                        echo "Validating SSH key..."
+                        sh 'ssh-add -E sha256 -l'
+        
+                        // DEBUG: Test SSH authentication
+                        echo "Testing SSH connection..."
+                        sh "ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no ${ec2Instance} 'whoami && hostname'"
+        
+                        // Copy deployment files
+                        echo "Copying deployment files..."
+        
+                        sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user"
+        
+                        sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user"
+        
+                        // Deploy application
+                        echo "Deploying application..."
+        
+                        sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
+                    }
                 }
             }
         }
