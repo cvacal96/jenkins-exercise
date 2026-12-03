@@ -1,6 +1,6 @@
 version: '3.8'
 services:
     nodejs-app:
-      image: ${IMAGE}
+      image: cvacal96/demo-app:${IMAGE}
       ports:
         - 3000:3000
