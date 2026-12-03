@@ -7,7 +7,7 @@ pipeline {
         stage('Increment version') {
             when {
                 expression {
-                    return env.BRANCH_NAME == 'main'
+                    return env.GIT_BRANCH == 'main'
                 }
             }
             steps {
@@ -40,7 +40,7 @@ pipeline {
         stage('Build and Push docker image') {
             when {
                 expression {
-                    return env.BRANCH_NAME == 'main'
+                    return env.GIT_BRANCH == 'main'
                 }
             }
             steps {
@@ -58,7 +58,7 @@ pipeline {
         stage('deploy to EC2') {
             when {
                 expression {
-                    return env.BRANCH_NAME == 'main'
+                    return env.GIT_BRANCH == 'main'
                 }
             }
             steps {
@@ -78,7 +78,7 @@ pipeline {
         stage('commit version update') {
             when {
                 expression {
-                    return env.BRANCH_NAME == 'main'
+                    return env.GIT_BRANCH == 'main'
                 }
             }
             steps {
